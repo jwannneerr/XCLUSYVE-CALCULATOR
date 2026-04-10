@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>XCLUSYVE</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;600&family=Roboto+Mono:wght@300&display=swap');
+
+:root {
+  --bg-color: #080a09;
+  --neon-green: #30d158;
+  --text-primary: #e0e0e0;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  font-family: 'Outfit', sans-serif;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.app-container {
+  width: 100%;
+  max-width: 420px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  background: radial-gradient(circle at top right, #111812, #080a09);
+}
+
+header h1 {
+  font-size: 11px;
+  letter-spacing: 10px;
+  font-weight: 200;
+  color: var(--neon-green);
+  text-align: center;
+  margin: 0 0 15px 0;
+  text-transform: uppercase;
+}
+
+#display {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 42px;
+  font-family: 'Roboto Mono', monospace;
+  text-align: right;
+  outline: none;
+  margin-bottom: 10px;
+}
+
+/* HISTORY LOG STYLE */
+.history-container {
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 12px;
+  padding: 10px;
+  margin-bottom: 15px;
+  max-height: 80px;
+  overflow-y: auto;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.history-item {
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  color: #888;
+}
+
+.history-item:last-child { border: none; }
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+button {
+  height: 52px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+  font-size: 18px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:active { transform: scale(0.92); background: rgba(48, 209, 88, 0.2); }
+
+.op { color: var(--neon-green); font-weight: 600; }
+.eq { background: var(--neon-green); color: #000; font-weight: 600; border: none; }
+.del { color: #ff453a; }
+
+.frac { font-size: 22px; background: rgba(48, 209, 88, 0.1); border: 1px solid rgba(48, 209, 88, 0.2); }
+
+.action-row {
+  grid-column: span 5;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 5px;
+}
+
+.smart-btn {
+  height: 42px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border-radius: 10px;
+}
+
+.solve-btn { background: var(--neon-green); color: #000; border: none; }
+.fd-btn { border: 1px solid var(--neon-green); color: var(--neon-green); }
+
+.footer {
+  margin-top: auto;
+  padding-top: 15px;
+  text-align: center;
+  font-size: 10px;
+  color: #555;
+  line-height: 1.4;
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <header><h1>XCLUSYVE</h1></header>
+  
+  <input type="text" id="display" placeholder="0" inputmode="none">
+
+  <div class="history-container" id="historyLog">
+    <div class="history-item"><span>Ready to solve...</span></div>
+  </div>
+
+  <div class="keypad">
+    <button onclick="backspace()" class="del">DEL</button>
+    <button onclick="clearDisplay()" class="del">AC</button>
+    <button onclick="appendOperator('(')" class="op">(</button>
+    <button onclick="appendOperator(')')" class="op">)</button>
+    <button onclick="appendOperator('/')" class="op frac">⅟ₓ</button> 
+
+    <button onclick="appendNumber('7')">7</button>
+    <button onclick="appendNumber('8')">8</button>
+    <button onclick="appendNumber('9')">9</button>
+    <button onclick="appendOperator('*')" class="op">×</button>
+    <button onclick="appendOperator('^')" class="op">^</button>
+
+    <button onclick="appendNumber('4')">4</button>
+    <button onclick="appendNumber('5')">5</button>
+    <button onclick="appendNumber('6')">6</button>
+    <button onclick="appendOperator('-')" class="op">-</button>
+    <button onclick="appendOperator('+')" class="op">+</button>
+
+    <button onclick="appendNumber('1')">1</button>
+    <button onclick="appendNumber('2')">2</button>
+    <button onclick="appendNumber('3')">3</button>
+    <button onclick="appendOperator('=')" class="op">=</button>
+    <button onclick="runMath('simplify')" class="eq">↵</button>
+
+    <button onclick="appendNumber('0')">0</button>
+    <button onclick="appendVariable('x')" class="op">x</button>
+    <button onclick="appendVariable('y')" class="op">y</button>
+    <button onclick="appendVariable('z')" class="op">z</button>
+    <button onclick="appendVariable('a')" class="op">a</button>
+
+    <div class="action-row">
+      <button onclick="runMath('solve')" class="smart-btn solve-btn">SOLVE X</button>
+      <button onclick="runMath('simplify')" class="smart-btn">SIMPLIFY</button>
+      <button onclick="convertToDecimal()" class="smart-btn fd-btn">F ↔ D</button>
+    </div>
+    
+    <div class="action-row" style="grid-template-columns: 1fr 1fr;">
+      <button onclick="runMath('expand')" class="smart-btn" style="background:rgba(255,255,255,0.05)">EXPAND</button>
+      <button onclick="runMath('factor')" class="smart-btn" style="background:rgba(255,255,255,0.05)">FACTORIZE</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    <b style="color:var(--neon-green)">LORD BRYAN ESQUEJO</b> • JWAN LIBAO • VINCENT RESURRECCION • XIAN CASINTO • GWEN MANTILLA • ZHYRUS SALVADOR • MARJORIE PAYAC •<br>
+    GROUP 3 • GRADE 9 SHAKESPEARE
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/all.min.js"></script>
+<script>
+const display = document.getElementById('display');
+const historyLog = document.getElementById('historyLog');
+
+function addToHistory(input, output) {
+  const item = document.createElement('div');
+  item.className = 'history-item';
+  item.innerHTML = `<span>${input}</span><span style="color:var(--neon-green)">${output}</span>`;
+  historyLog.prepend(item);
+}
+
+function insertAtCursor(text) {
+  const start = display.selectionStart;
+  display.value = display.value.substring(0, start) + text + display.value.substring(display.selectionEnd);
+  display.setSelectionRange(start + text.length, start + text.length);
+  display.focus();
+}
+
+function backspace() {
+  const start = display.selectionStart;
+  if (start > 0) {
+    display.value = display.value.substring(0, start - 1) + display.value.substring(start);
+    display.setSelectionRange(start - 1, start - 1);
+  }
+}
+
+function clearDisplay() { display.value = ''; }
+
+function getCleanInput() {
+  let val = display.value;
+  if (val.includes('=')) {
+    let p = val.split('=');
+    val = `(${p[0]}) - (${p[1]})`;
+  }
+  return val.replace(/(\d)([a-z\(])/g, '$1*$2').replace(/([a-z\)])(\d)/g, '$1*$2');
+}
+
+function convertToDecimal() {
+  try {
+    let original = display.value;
+    let res = nerdamer(getCleanInput()).evaluate().toString();
+    if (res.includes('/')) {
+        let p = res.split('/');
+        res = (parseFloat(p[0]) / parseFloat(p[1])).toFixed(4);
+    }
+    let final = parseFloat(res).toString();
+    addToHistory(original, final);
+    display.value = final;
+  } catch (e) { display.value = "Error"; }
+}
+
+function runMath(action) {
+  try {
+    let original = display.value;
+    let input = getCleanInput();
+    let res = "";
+    if (action === 'solve') {
+      res = "x = " + nerdamer.solve(input, 'x').toString();
+    } else if (action === 'expand') {
+      res = nerdamer('expand(' + input + ')').toString();
+    } else if (action === 'factor') {
+      res = nerdamer.factor(input).toString();
+    } else {
+      res = nerdamer(input).evaluate().toString();
+    }
+    let cleaned = res.replace(/\*/g, '').replace(/\[|\]/g, '');
+    addToHistory(original, cleaned);
+    display.value = cleaned;
+  } catch (e) { display.value = "Error"; }
+}
+
+function appendNumber(n) { insertAtCursor(n); }
+function appendOperator(o) { insertAtCursor(o); }
+function appendVariable(v) { insertAtCursor(v); }
+</script>
+</body>
+</html>
